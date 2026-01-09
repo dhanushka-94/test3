@@ -1,0 +1,57 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model SurveySession {
+  id              String   @id @default(cuid())
+  sessionToken    String   @unique
+  createdAt       DateTime @default(now())
+  expiresAt       DateTime
+  isCompleted     Boolean  @default(false)
+  completedAt     DateTime?
+  
+  responses       Response[]
+  
+  @@index([sessionToken])
+  @@index([expiresAt])
+}
+
+model Response {
+  id              String   @id @default(cuid())
+  sessionId       String
+  questionId      String
+  encryptedData   String   // Encrypted response data
+  createdAt       DateTime @default(now())
+  
+  session         SurveySession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  
+  @@index([sessionId])
+  @@index([questionId])
+}
+
+model Question {
+  id              String   @id @default(cuid())
+  questionText    String   @db.Text
+  questionType    String   // "multiple_choice" | "multiple_select"
+  options         Json     // Array of options
+  required        Boolean  @default(true)
+  order           Int
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  
+  @@index([isActive, order])
+}
+
+model AdminConfig {
+  id              String   @id @default(uuid())
+  adminKey        String   @unique // Hashed API key for admin access
+  createdAt       DateTime @default(now())
+}

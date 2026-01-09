@@ -32,6 +32,17 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
+
+# sensitive files
+*.pem
+*.key
+secrets/
+
+# Firebase service account keys (NEVER commit these!)
+*firebase-adminsdk*.json
+*-firebase-adminsdk-*.json
+firebase-service-account.json
 
 # vercel
 .vercel
@@ -39,3 +50,5 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+/lib/generated/prisma
